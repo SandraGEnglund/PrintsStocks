@@ -1,0 +1,152 @@
+<section class="hero-overlay">
+  <img
+    src="{{ 'hero_plants.jpeg' | asset_url }}"
+    alt="{{ section.settings.heading | escape }}"
+    class="hero-overlay__bg"
+    width="1600"
+    height="900"
+  >
+  <div class="hero-overlay__scrim" aria-hidden="true"></div>
+
+  <div class="hero-overlay__content">
+    <h1>{{ section.settings.heading }}</h1>
+
+    <p class="hero-overlay__description">
+      {{ section.settings.description }}
+    </p>
+
+    <p class="hero-overlay__badges">
+      🌿 240g bomullspapper &nbsp; ✨ Arkivbeständigt bläck med hög kontrast
+    </p>
+
+    {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+      <a href="{{ section.settings.button_link }}" class="hero-overlay__btn">
+        {{ section.settings.button_label }}
+      </a>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+.hero-overlay {
+  position: relative;
+  width: 100vw;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4rem 1.5rem;
+  box-sizing: border-box;
+  color: #ffffff;
+}
+
+  .hero-overlay__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  .hero-overlay__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 1;
+  }
+
+  .hero-overlay__content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-overlay__content h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.15;
+    color: #ffffff;
+  }
+
+  .hero-overlay__description {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #ffffff;
+  }
+
+  .hero-overlay__badges {
+    margin: 0 0 1.5rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    opacity: 0.95;
+    color: #ffffff;
+  }
+
+  .hero-overlay__btn {
+    display: inline-block;
+    padding: 0.75rem 1.75rem;
+    background: rgba(0, 0, 0, 0.25);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .hero-overlay__btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  @media (max-width: 768px) {
+    .hero-overlay {
+      min-height: 420px;
+      padding: 3rem 1.25rem;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "PrintsStocks Hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Konstnärliga uttryck för moderna hem"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Beskrivning",
+      "default": "Upptäck vårt senaste släpp av posters i museikvalitet. Från botaniska illustrationer till surrealistisk digital konst – skapade för att förvandla dina väggar till levande gallerier."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Knapptext",
+      "default": "Utforska posters"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Knapplänk"
+    }
+  ],
+  "presets": [
+    {
+      "name": "PrintsStocks Hero"
+    }
+  ]
+}
+{% endschema %}

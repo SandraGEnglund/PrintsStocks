@@ -10,8 +10,12 @@
 {
   "sections": {
     "main": {
-      "type": "hello-world",
-      "settings": {}
+      "type": "hero",
+      "settings": {
+        "heading": "PrintsStocks",
+        "button_label": "Utforska posters",
+        "button_link": "/collections/all"
+      }
     }
   },
   "order": [
