@@ -1,49 +1,346 @@
-{% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+<section class="ps-product">
+  <div class="ps-product__container">
+    <div class="ps-product__main">
+      <!-- Vänster kolumn: Bilder -->
+      <div class="ps-product__media">
+        {% for image in product.images %}
+          <div class="ps-product__image-wrap">
+            <img
+              src="{{ image | image_url: width: 900 }}"
+              alt="{{ image.alt | default: product.title | escape }}"
+              width="900"
+              height="1125"
+              {% if forloop.first %}loading="eager"{% else %}loading="lazy"{% endif %}
+            >
+          </div>
+        {% else %}
+          <div class="ps-product__placeholder">Ingen bild tillgänglig</div>
+        {% endfor %}
+      </div>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
-{% endcomment %}
+      <!-- Höger kolumn: Info + Köpformulär -->
+      <div class="ps-product__details">
+        <h1 class="ps-product__title">{{ product.title }}</h1>
+        <p class="ps-product__price">{{ product.price | money }}</p>
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
-</div>
+        {% form 'product', product, class: 'ps-product__form' %}
+          {% assign current_variant = product.selected_or_first_available_variant %}
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+          {% unless product.has_only_default_variant %}
+            <div class="ps-product__field">
+              <label for="ProductSelect-{{ section.id }}">Välj storlek / utförande</label>
+              <select name="id" id="ProductSelect-{{ section.id }}" class="ps-product__select">
+                {% for variant in product.variants %}
+                  <option
+                    value="{{ variant.id }}"
+                    {% if variant == current_variant %}selected="selected"{% endif %}
+                    {% unless variant.available %}disabled="disabled"{% endunless %}
+                  >
+                    {{ variant.title }} - {{ variant.price | money }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          {% else %}
+            <input type="hidden" name="id" value="{{ current_variant.id }}">
+          {% endunless %}
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+          <div class="ps-product__field ps-product__field--qty">
+            <label for="Quantity-{{ section.id }}">Antal</label>
+            <input
+              type="number"
+              id="Quantity-{{ section.id }}"
+              name="quantity"
+              min="1"
+              value="1"
+              class="ps-product__qty"
+            >
+          </div>
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+          <div class="ps-product__actions">
+            <button
+              type="submit"
+              name="add"
+              class="ps-product__submit"
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {% if current_variant.available %}
+                Lägg i varukorg
+              {% else %}
+                Slutsåld
+              {% endif %}
+            </button>
+          </div>
+        {% endform %}
 
-    <input type="text" name="quantity" min="1" value="1">
+        {% if product.description != blank %}
+          <div class="ps-product__description">
+            {{ product.description }}
+          </div>
+        {% endif %}
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+        <ul class="ps-product__perks">
+          <li>🌿 Tryckt på 240g obestruket bomullspapper</li>
+          <li>✨ Arkivbeständigt bläck med djup svärta</li>
+          <li>📦 Levereras säkert i skyddande papptub</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Mersälj: Fler posters du kan gilla -->
+    {%- assign upsell_collection = product.collections.first | default: collections.all -%}
+    {% if upsell_collection.products_count > 1 %}
+      <div class="ps-upsell">
+        <h2 class="ps-upsell__heading">Kombinera med fler posters</h2>
+        <div class="ps-upsell__grid">
+          {% assign shown = 0 %}
+          {% for item in upsell_collection.products %}
+            {% if item.id != product.id and shown < 4 %}
+              {% assign shown = shown | plus: 1 %}
+              <article class="ps-upsell__card">
+                <a href="{{ item.url }}" class="ps-upsell__link">
+                  <div class="ps-upsell__image-wrap">
+                    {% if item.featured_image %}
+                      <img
+                        src="{{ item.featured_image | image_url: width: 500 }}"
+                        alt="{{ item.featured_image.alt | default: item.title | escape }}"
+                        width="500"
+                        height="625"
+                        loading="lazy"
+                      >
+                    {% endif %}
+                  </div>
+                  <h3>{{ item.title }}</h3>
+                  <p>{{ item.price | money }}</p>
+                </a>
+              </article>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  .ps-product {
+    width: 100%;
+    background-color: #ffffff;
+    color: #111111;
+    padding: 3rem 1.5rem 5rem;
+    box-sizing: border-box;
+  }
+
+  .ps-product__container {
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  .ps-product__main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .ps-product__media {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .ps-product__image-wrap {
+    width: 100%;
+    max-width: 500px;
+    background-color: #f5f5f5;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .ps-product__image-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+
+  .ps-product__details {
+    position: sticky;
+    top: 2rem;
+  }
+
+  .ps-product__title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.15;
+    color: #111111;
+  }
+
+  .ps-product__price {
+    margin: 0 0 1.75rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: #222222;
+  }
+
+  .ps-product__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    margin-bottom: 2rem;
+  }
+
+  .ps-product__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .ps-product__field label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #333333;
+  }
+
+  .ps-product__select,
+  .ps-product__qty {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: #111111;
+    box-sizing: border-box;
+  }
+
+  .ps-product__qty {
+    width: 90px;
+  }
+
+  .ps-product__submit {
+    width: 100%;
+    max-width: 340px;
+    padding: 0.95rem 1.5rem;
+    background-color: #111111;
+    color: #ffffff;
+    border: 1px solid #111111;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+  }
+
+  .ps-product__submit:hover:not(:disabled) {
+    background-color: #333333;
+  }
+
+  .ps-product__submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ps-product__description {
+    padding-top: 1.5rem;
+    border-top: 1px solid #ececec;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: #444444;
+  }
+
+  .ps-product__perks {
+    list-style: none;
+    padding: 1.25rem 0 0;
+    margin: 1.25rem 0 0;
+    border-top: 1px solid #ececec;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #555555;
+  }
+
+  /* Mersälj / Rekommenderade posters */
+  .ps-upsell {
+    margin-top: 5rem;
+    padding-top: 3rem;
+    border-top: 1px solid #ececec;
+  }
+
+  .ps-upsell__heading {
+    margin: 0 0 1.75rem;
+    font-size: 1.4rem;
+    color: #111111;
+  }
+
+  .ps-upsell__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+
+  .ps-upsell__link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .ps-upsell__image-wrap {
+    aspect-ratio: 4 / 5;
+    background-color: #f5f5f5;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.65rem;
+  }
+
+  .ps-upsell__image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+
+  .ps-upsell__card:hover .ps-upsell__image-wrap img {
+    transform: scale(1.03);
+  }
+
+  .ps-upsell__card h3 {
+    margin: 0 0 0.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #111111;
+  }
+
+  .ps-upsell__card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #555555;
+  }
+
+  @media (max-width: 820px) {
+    .ps-product__main {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .ps-product__image-wrap {
+      max-width: 100%;
+    }
+
+    .ps-product__details {
+      position: static;
+    }
+
+    .ps-upsell__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
 
 {% schema %}
 {
-  "name": "t:general.product",
+  "name": "Produktsida",
   "settings": [],
   "disabled_on": {
     "groups": ["header", "footer"]
