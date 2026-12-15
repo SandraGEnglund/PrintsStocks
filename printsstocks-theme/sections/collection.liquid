@@ -1,47 +1,169 @@
-{% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
+<section class="ps-collection">
+  <div class="ps-collection__container">
+    <header class="ps-collection__header">
+      <h1 class="ps-collection__title">{{ collection.title }}</h1>
+      {% if collection.description != blank %}
+        <div class="ps-collection__description">{{ collection.description }}</div>
+      {% endif %}
+    </header>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
-{% endcomment %}
+    {% paginate collection.products by 20 %}
+      <div class="collection-products">
+        {% for product in collection.products %}
+          <article class="collection-product">
+            <a href="{{ product.url }}" class="collection-product__link">
+              <div class="collection-product__image-wrap">
+                {% if product.featured_image %}
+                  <img
+                    src="{{ product.featured_image | image_url: width: 600 }}"
+                    alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                    width="600"
+                    height="750"
+                    loading="lazy"
+                    class="collection-product__image"
+                  >
+                {% else %}
+                  <div class="collection-product__placeholder">Ingen bild</div>
+                {% endif %}
+              </div>
 
-<h1>{{ collection.title }}</h1>
-
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
-        {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
-        </div>
+              <div class="collection-product__content">
+                <h2 class="collection-product__title">{{ product.title | escape }}</h2>
+                <p class="collection-product__price">{{ product.price | money }}</p>
+              </div>
+            </a>
+          </article>
+        {% endfor %}
       </div>
-    {% endfor %}
 
-    {{ paginate | default_pagination }}
-  {% endpaginate %}
-</div>
+      {% if paginate.pages > 1 %}
+        <div class="ps-collection__pagination">
+          {{ paginate | default_pagination }}
+        </div>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</section>
 
-{% stylesheet %}
+<style>
+  .ps-collection {
+    width: 100%;
+    background-color: #ffffff;
+    color: #111111;
+    padding: 3rem 1.5rem 5rem;
+    box-sizing: border-box;
+  }
+
+  .ps-collection__container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .ps-collection__header {
+    text-align: center;
+    margin: 0 auto 2.5rem;
+    max-width: 640px;
+  }
+
+  .ps-collection__title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    color: #111111;
+  }
+
+  .ps-collection__description {
+    color: #555555;
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
   .collection-products {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+
   }
-{% endstylesheet %}
+
+  .collection-product {
+    background-color: #ffffff;
+    padding: 1.75rem;
+    box-sizing: border-box;
+  }
+
+  .collection-product__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .collection-product__image-wrap {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background-color: #f7f7f7;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border-radius: 8px; 
+  }
+
+  .collection-product__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+
+  .collection-product__link:hover .collection-product__image {
+    transform: scale(1.03);
+  }
+
+  .collection-product__content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .collection-product__title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #111111;
+    text-decoration: none;
+  }
+
+  .collection-product__price {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #555555;
+  }
+
+  .ps-collection__pagination {
+    margin-top: 2.5rem;
+    text-align: center;
+  }
+
+  .ps-collection__pagination a {
+    color: #111111;
+    text-decoration: none;
+    padding: 0.4rem 0.75rem;
+  }
+
+  @media (max-width: 900px) {
+    .collection-products {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 540px) {
+    .collection-products {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
 
 {% schema %}
 {
-  "name": "t:general.collection",
+  "name": "Kollektion",
   "settings": []
 }
 {% endschema %}

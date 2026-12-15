@@ -1,7 +1,7 @@
 <section class="ps-product">
   <div class="ps-product__container">
     <div class="ps-product__main">
-      <!-- Vänster kolumn: Bilder -->
+
       <div class="ps-product__media">
         {% for image in product.images %}
           <div class="ps-product__image-wrap">
@@ -18,7 +18,7 @@
         {% endfor %}
       </div>
 
-      <!-- Höger kolumn: Info + Köpformulär -->
+
       <div class="ps-product__details">
         <h1 class="ps-product__title">{{ product.title }}</h1>
         <p class="ps-product__price">{{ product.price | money }}</p>
@@ -87,7 +87,6 @@
       </div>
     </div>
 
-    <!-- Mersälj: Fler posters du kan gilla -->
     {%- assign upsell_collection = product.collections.first | default: collections.all -%}
     {% if upsell_collection.products_count > 1 %}
       <div class="ps-upsell">

@@ -16,7 +16,15 @@
 
   <div class="header__icons">
     {% if shop.customer_accounts_enabled %}
-      {{ 'icon-account.svg' | inline_asset_content | link_to: routes.account_url }}
+      {% if customer %}
+        <a href="{{ routes.account_url }}" aria-label="Mitt konto" title="Mitt konto">
+          {{ 'icon-account.svg' | inline_asset_content }}
+        </a>
+      {% else %}
+        <a href="{{ routes.account_login_url }}" aria-label="Logga in" title="Logga in">
+          {{ 'icon-account.svg' | inline_asset_content }}
+        </a>
+      {% endif %}
     {% endif %}
 
     <a href="{{ routes.cart_url }}" aria-label="Varukorg">
