@@ -1,13 +1,30 @@
 <section class="ps-collection">
   <div class="ps-collection__container">
-    <header class="ps-collection__header">
+    <div class="ps-collection__header">
       <h1 class="ps-collection__title">{{ collection.title }}</h1>
       {% if collection.description != blank %}
         <div class="ps-collection__description">{{ collection.description }}</div>
       {% endif %}
-    </header>
 
-    {% paginate collection.products by 20 %}
+      <p>Explore our full collection of fine art posters.</p>
+    </div>
+
+      <form action="{{ routes.search_url }}" method="get" role="search" class="collection__form">
+        <label for="CollectionSearchInput" class="visually-hidden">Sök i butiken</label>
+        <input
+          id="CollectionSearchInput"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="Sök bland prints..."
+          class="collection__input"
+          autocomplete="off"
+        >
+        <input type="hidden" name="type" value="product">
+        <button type="submit" class="collection__button">Sök</button>
+      </form>
+    
+    {% paginate collection.products by 9 %}
       <div class="collection-products">
         {% for product in collection.products %}
           <article class="collection-product">
@@ -48,7 +65,7 @@
 <style>
   .ps-collection {
     width: 100%;
-    background-color: #ffffff;
+    background-color: #fafafa;
     color: #111111;
     padding: 3rem 1.5rem 5rem;
     box-sizing: border-box;
@@ -62,7 +79,7 @@
   .ps-collection__header {
     text-align: center;
     margin: 0 auto 2.5rem;
-    max-width: 640px;
+
   }
 
   .ps-collection__title {
@@ -77,6 +94,32 @@
     line-height: 1.6;
   }
 
+  .collection__form {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .collection__input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+
+  .collection__button {
+    padding: 0.75rem 1.5rem;
+    background: #111;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
   .collection-products {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -85,7 +128,7 @@
   }
 
   .collection-product {
-    background-color: #ffffff;
+    background-color: #fafafa;
     padding: 1.75rem;
     box-sizing: border-box;
   }
@@ -146,6 +189,18 @@
     color: #111111;
     text-decoration: none;
     padding: 0.4rem 0.75rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   @media (max-width: 900px) {
