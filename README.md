@@ -1,2 +1,13 @@
-# PrintsStocks
-Posters webshop with Shopify/Node
+# PrintsStocks — Shopify-tema
+
+Eget Shopify-tema för **PrintsStocks** (`https://printsstocks.myshopify.com`), uppbyggt med fokus på en enhetlig design mellan kollektions- och söksidor, enkel navigation och spårning via Google Tag Manager.
+
+## Vad som är implementerat
+* **Eget tema & layout:** Anpassade sektioner för header, footer, kollektion (`/collections/all`), sök (`/search`) och 404-sida, med liknande rutnät och kortstruktur på både kollektions- och söksidan.
+* **Navigation & sök:** Förstoringsglas i headern som leder till produktsök (`/search?type=product`) samt sökformulär på kollektionssidan som använder Shopifys inbyggda `/search`-flöde.
+* **Footer:** Företagsinfo (svenskt företag, AI-genererade prints, pappers- och tryckinfo), menyer, betalningsikoner samt ett lokalt demoversion-formulär för veckobrev (skickar ingen data externt).
+* **GTM & GA4:** Container `GTM-TMZ3BG78` är kopplad i `layout/theme.liquid` och vidarebefordrar data till GA4-flödet `G-H4R2YKF4VQ`.
+
+## Verifiering av spårning
+* Live-trafik och händelser (`page_view`, `scroll`, `user_engagement`, `form_start`, `form_submit`, `session_start`) är verifierade i **GA4 → Realtid**.
+* Skärmdump från Realtid finns sparad som underlag vid inlämning (notera att statusrutan under flödesinformation kan släpa efter trots aktiv realtidsdata).
