@@ -7,7 +7,8 @@ Eget Shopify-tema för **PrintsStocks** (`https://printsstocks.myshopify.com`), 
 * **Navigation & sök:** Förstoringsglas i headern som leder till produktsök (`/search?type=product`) samt sökformulär på kollektionssidan som använder Shopifys inbyggda `/search`-flöde.
 * **Footer:** Företagsinfo (svenskt företag, AI-genererade prints, pappers- och tryckinfo), menyer, betalningsikoner samt ett lokalt demoversion-formulär för veckobrev (skickar ingen data externt).
 * **GTM & GA4:** Container `GTM-TMZ3BG78` är kopplad i `layout/theme.liquid` och vidarebefordrar data till GA4-flödet `G-H4R2YKF4VQ`.
+* **Dynamiskt urval av utvalda posters (`sections/featured-collection.liquid`):** Egen integration med Liquid och JavaScript (Fisher-Yates shuffle) som hämtar upp till 50 produkter från vald kollektion, blandar dem slumpmässigt vid sidladdning och visar max 6 stycken i ett 3x2-rutnät (med CSS-döljning av överflödiga kort för att undvika att sidan hoppar innan skriptet körs).
 
 ## Verifiering av spårning
 * Live-trafik och händelser (`page_view`, `scroll`, `user_engagement`, `form_start`, `form_submit`, `session_start`) är verifierade i **GA4 → Realtid**.
-* Skärmdump från Realtid finns sparad som underlag vid inlämning (notera att statusrutan under flödesinformation kan släpa efter trots aktiv realtidsdata).
+* Skärmdump från Realtid finns i root mappen som underlag vid inlämning (notera att statusrutan under flödesinformation kan släpa efter trots aktiv realtidsdata).

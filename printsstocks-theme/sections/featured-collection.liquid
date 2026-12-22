@@ -11,7 +11,7 @@
 
     {% if selected_collection.products_count > 0 %}
       <div class="ps-featured__grid">
-        {% for product in selected_collection.products limit: 6 %}
+        {% for product in selected_collection.products limit: 50 %}
           <article class="ps-featured__card">
             <a href="{{ product.url }}" class="ps-featured__image-link">
               {% if product.featured_image %}
@@ -45,13 +45,21 @@
     const grid = document.querySelector('.ps-featured__grid');
     if (!grid) return;
 
+    const maxToShow = 6;
     const cards = Array.from(grid.children);
+
     for (let i = cards.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [cards[i], cards[j]] = [cards[j], cards[i]];
     }
 
-    cards.forEach((card) => grid.appendChild(card));
+    cards.forEach((card, index) => {
+      if (index < maxToShow) {
+        grid.appendChild(card);
+      } else {
+        card.remove();
+      }
+    });
   })();
 </script>
 
@@ -111,6 +119,10 @@
 
   .ps-featured__card:hover .ps-featured__image-link img {
     transform: scale(1.03);
+  }
+
+  .ps-featured__card:nth-child(n+7) {
+    display: none;
   }
 
   .ps-featured__content h3 {
