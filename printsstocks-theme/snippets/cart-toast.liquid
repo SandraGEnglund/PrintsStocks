@@ -1,0 +1,111 @@
+<div id="ps-toast" class="ps-toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+    const toast = document.getElementById('ps-toast');
+    if (!toast) return;
+
+    let timer;
+    const showToast = (text, showCartLink = true) => {
+      clearTimeout(timer);
+      toast.replaceChildren();
+
+      const textEl = document.createElement('span');
+      textEl.textContent = text;
+      toast.appendChild(textEl);
+
+      if (showCartLink) {
+        const linkEl = document.createElement('a');
+        linkEl.href = '{{  routes.cart_url }} }}';
+        linkEl.textContent = 'Visa varukorg';
+        toast.appendChild(linkEl);
+      }
+
+      toast.classList.add('is-visible');
+      timer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 3200);
+    };
+
+    const updateCartBadge = (count) => {
+      const cartLink = document.querySelector('header a[href="{{ routes.cart_url }}"]');
+      if (!cartLink) return;
+
+      let badge = cartLink.querySelector('sup');
+      if (count > 0) {
+        if (!badge) {
+          badge = document.createElement('sup');
+          cartLink.prepend(badge);
+        }
+        badge.textContent = count;
+      } else if (badge) {
+        badge.remove();
+      }
+    };
+
+    document.addEventListener('submit', async (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+
+      const action = form.getAttribute('action') || '';
+      if (!action.includes('/cart/add')) return;
+
+      event.preventDefault();
+      const submitBtn = form.querySelector('[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        const res = await fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.description || 'Kunde inte lägga till i varukorgen.', false);
+          return;
+        }
+
+        const cartRes = await fetch('/cart.js', { headers: { Accept: 'application/json' } });
+        const cart = await cartRes.json();
+        updateCartBadge(cart.item_count);
+
+        showToast(`${data.title || 'Print'} lades till i varukorgen.`);
+      } catch {
+        showToast('Ett nätverksfel uppstod.', false);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  })();
+</script>
+
+<style>
+  .ps-toast {
+    position: fixed;
+    right: 1.25rem;
+    top: 1.25rem;
+    z-index: 9999;
+    max-width: 360px;
+    padding: 0.9rem 1.1rem;
+    background: #ffffff;
+    color: #111111;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.92rem;
+  }
+
+  .ps-toast.is-visible {
+    display: flex;
+  }
+
+  .ps-toast a {
+    color: #111111;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+</style>
