@@ -297,18 +297,43 @@
   }
 
   @media (max-width: 680px) {
+    .ps-cart {
+      padding: 2rem 1rem 4rem;
+    }
+
     .ps-cart__item {
-      grid-template-columns: 75px 1fr;
-      gap: 1rem;
+      grid-template-columns: 88px minmax(0, 1fr);
+      grid-template-areas:
+        "image info"
+        "qty price";
+      gap: 0.75rem 1rem;
+      align-items: start;
+    }
+
+    .ps-cart__image-wrap {
+      grid-area: image;
+      max-width: 88px;
+    }
+
+    .ps-cart__info {
+      grid-area: info;
     }
 
     .ps-cart__quantity-wrap {
+      grid-area: qty;
       flex-direction: row;
       justify-content: flex-start;
+      gap: 0.75rem;
     }
 
     .ps-cart__line-price {
+      grid-area: price;
+      align-self: center;
       text-align: right;
+    }
+
+    .ps-cart__summary {
+      max-width: 100%;
     }
 
     .ps-cart__actions {
