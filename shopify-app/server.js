@@ -33,7 +33,7 @@ function readLogs() {
         }
       }
     } catch {
-      
+
     }
   }
   return memoryLogs;
@@ -297,6 +297,18 @@ app.get("/", (req, res) => {
         tr.is-changed { background-color: #fff8e1; }
         .toolbar { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; }
         #status { font-weight: bold; }
+        .toolbar-actions { display: flex; align-items: center; gap: 0.5rem; }
+        .logs-btn {
+          display: inline-block;
+          padding: 0.45rem 0.9rem;
+          background: #f3f3f3;
+          color: #111;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          text-decoration: none;
+          font-size: 0.9rem;
+        }
+        .logs-btn:hover { background: #e5e5e5; }
       </style>
     </head>
     <body>
@@ -304,8 +316,11 @@ app.get("/", (req, res) => {
       <p>Ändra pris på en eller flera posters och klicka på <strong>Spara alla ändringar</strong>.</p>
 
       <div class="toolbar">
-      <div id="status">Laddar produkter...</div>
-      <button id="save-all-btn" onclick="saveAllChanges()" disabled>Spara alla ändringar (0)</button>
+        <div id="status">Laddar produkter...</div>
+        <div class="toolbar-actions">
+          <a href="/logs" class="logs-btn">Visa loggar</a>
+          <button id="save-all-btn" onclick="saveAllChanges()" disabled>Spara alla ändringar (0)</button>
+        </div>
       </div>
 
       <table>
