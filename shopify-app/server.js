@@ -2,18 +2,41 @@ import dotenv from "dotenv";
 import express from "express";
 import fs from "fs";
 import path from "path";
+import os from "os";
 
 const LOG_FILE = path.resolve("logs.json");
+const FALLBACK_LOG_FILE = path.join(os.tmpdir(), "printsstocks-logs.json");
+let memoryLogs = [];
+
+function writeLogsSafe(logs) {
+  const trimmed = logs.slice(0, 500);
+  memoryLogs = trimmed;
+
+  for (const target of [LOG_FILE, FALLBACK_LOG_FILE]) {
+    try {
+      fs.writeFileSync(target, JSON.stringify(trimmed, null, 2));
+      return;
+    } catch {
+    
+    }
+  }
+}
 
 function readLogs() {
-  try {
-    if (!fs.existsSync(LOG_FILE)) return [];
-    const raw = fs.readFileSync(LOG_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
+  for (const target of [LOG_FILE, FALLBACK_LOG_FILE]) {
+    try {
+      if (fs.existsSync(target)) {
+        const parsed = JSON.parse(fs.readFileSync(target, "utf8"));
+        if (Array.isArray(parsed)) {
+          memoryLogs = parsed;
+          return parsed;
+        }
+      }
+    } catch {
+      
+    }
   }
+  return memoryLogs;
 }
 
 function addLog(entry) {
@@ -23,8 +46,8 @@ function addLog(entry) {
     timestamp: new Date().toISOString(),
     ...entry,
   });
+  writeLogsSafe(logs);
 
-  fs.writeFileSync(LOG_FILE, JSON.stringify(logs.slice(0, 500), null, 2));
 }
 
 function escapeHtml(value) {
